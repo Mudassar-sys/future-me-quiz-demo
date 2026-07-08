@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Future Me Quiz | Live Demo</title>
+<style>
+  :root{
+    --navy:#141b5d; --navy2:#0e1345; --card:#1b2270; --line:rgba(255,255,255,.16);
+    --txt:#ffffff; --mut:#aab2e8; --aqua:#57e3ff; --gold:#ffd166;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:radial-gradient(1200px 800px at 50% -10%,#232c8f,var(--navy) 55%,var(--navy2));
+    color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;
+    display:flex;align-items:center;justify-content:center;padding:22px}
+  .frame{width:100%;max-width:520px;min-height:82vh;background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:28px;padding:34px 30px 28px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .crest{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .crest .shield{width:34px;height:40px;border:2px solid var(--txt);border-radius:6px 6px 14px 14px;
+    display:flex;align-items:center;justify-content:center;font-size:18px}
+  .crest span{font-size:11px;line-height:1.25;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+  .dots{display:flex;gap:7px;justify-content:center;margin:10px 0 4px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
+  .dots i.on{background:var(--aqua)}
+  .screen{display:none;flex:1;flex-direction:column;animation:pop .35s ease}
+  .screen.on{display:flex}
+  @keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  h1{font-size:40px;line-height:1.08;font-weight:800;margin:26px 0 12px}
+  h2{font-size:24px;font-weight:750;margin:18px 0 6px}
+  .sub{color:var(--aqua);font-size:15px;margin-bottom:16px}
+  .hint{color:var(--mut);font-size:13px;margin-bottom:14px}
+  .opts{display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;padding-bottom:8px}
+  .opt{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);
+    border-radius:14px;padding:14px 16px;font-size:15.5px;font-weight:600;cursor:pointer;text-align:left;color:var(--txt);transition:.15s}
+  .opt small{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
+  .opt .radio{width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:2px solid var(--mut)}
+  .opt.sel{border-color:var(--aqua);background:#232c8f}
+  .opt.sel .radio{border-color:var(--aqua);background:var(--aqua);box-shadow:inset 0 0 0 3px var(--card)}
+  .btn{margin-top:16px;background:#fff;color:var(--navy);border:0;border-radius:999px;
+    padding:15px 20px;font-size:16px;font-weight:800;cursor:pointer;width:100%;transition:.15s}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.ghost{background:transparent;color:var(--mut);border:1.5px solid var(--line);font-weight:600;padding:11px}
+  .gear{margin:auto;text-align:center}
+  .spin{width:110px;height:110px;margin:0 auto 26px;border-radius:50%;
+    border:6px solid rgba(255,255,255,.12);border-top-color:var(--aqua);animation:rot 1s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .gear p{color:var(--mut);font-size:15px}
+  .result{margin:auto;text-align:center;width:100%}
+  .result .label{color:var(--mut);font-size:16px}
+  .career{font-size:34px;line-height:1.15;font-weight:800;color:var(--gold);margin:14px 0 22px;min-height:78px;
+    display:flex;align-items:center;justify-content:center}
+  .nextstep{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--mut);text-align:left}
+  .nextstep b{color:var(--txt)}
+  .demo-note{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10.5px;color:rgba(255,255,255,.35)}
+  .brand{position:fixed;bottom:10px;right:16px;font-size:11px;color:rgba(255,255,255,.4)}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="crest"><div class="shield">✦</div><span>Waipapa Taumata Rau<br>University of Auckland</span></div>
+  <div class="dots" id="dots"></div>
+
+  <div class="screen on" id="s0">
+    <h1>Future Me<br>Quiz</h1>
+    <p class="sub">Take our careers quiz to visualise your future</p>
+    <div style="flex:1"></div>
+    <button class="btn" onclick="go(1)">Next</button>
+  </div>
+
+  <div class="screen" id="s1">
+    <h2>Subject Areas</h2>
+    <p class="sub">Which of these subject areas sounds most like you? <b>(Choose 1)</b></p>
+    <div class="opts" id="areaOpts"></div>
+    <button class="btn" id="areaNext" disabled onclick="go(2)">Next</button>
+  </div>
+
+  <div class="screen" id="s2">
+    <h2 id="subjTitle"></h2>
+    <p class="sub">Which of these subjects sounds most interesting to you? <b>(Choose 1)</b></p>
+    <div class="opts" id="subjOpts"></div>
+    <button class="btn" id="subjNext" disabled onclick="go(3)">Next</button>
+  </div>
+
+  <div class="screen" id="s3">
+    <h2>Choose 2x traits that describe you</h2>
+    <p class="hint">You must choose 2x traits that describe your personality and interests <b>(Choose 2)</b></p>
+    <div class="opts" id="traitOpts"></div>
+    <button class="btn" id="traitNext" disabled onclick="go(4)">Next</button>
+  </div>
+
+  <div class="screen" id="s4">
+    <div class="gear">
+      <div class="spin"></div>
+      <p>Generating your potential career…</p>
+    </div>
+  </div>
+
+  <div class="screen" id="s5">
+    <div class="result">
+      <p class="label">Your potential career is…</p>
+      <div class="career" id="careerOut"></div>
+      <div class="nextstep"><b>Next step:</b><br>Show this screen at the photo booth to generate your future career!</div>
+      <button class="btn" style="margin-top:20px" onclick="restart()">Finish</button>
+      <button class="btn ghost" onclick="restart()">Start again</button>
+    </div>
+  </div>
+
+  <div class="demo-note">Interactive demo · question flow per brief · career mapping wired from your spreadsheet on day 1</div>
+</div>
+<div class="brand">CrewNexa demo build</div>
+
+<script>
+var DATA = {
+  areas: [
+    {name:'Biological, Health and Life Sciences', desc:'For interested in how people, health and living systems work',
+     subjects:['Applied Exercise and Sport Sciences','Biodiversity, Ecology and Evolution','Cell and Molecular Bioscience','Exercise Sciences','Nutrition','Pharmacology','Physiology']},
+    {name:'Chemical and Physical Sciences', desc:'For curious about how things are made and how the physical world works',
+     subjects:['Chemistry','Food Science','Green Chemical Science','Medicinal Chemistry','Physics','Pharmacology','Physiology']},
+    {name:'Geography, Earth and Environmental Sciences', desc:'For understanding the planet, the environment and the world around us',
+     subjects:['Earth Science','Environmental Science','Geographic Information Science','Geography','Marine Science']},
+    {name:'Human, Social and Behavioural Sciences', desc:'For interested in people, behaviour and how societies work',
+     subjects:['Anthropological Science','Psychology']},
+    {name:'Mathematical and Computational Sciences', desc:'For those who enjoy logic, data, technology and solving problems',
+     subjects:['Information and Technology Management','Logic and Computation','Statistics','Computer Science','Mathematics','Data Science']}
+  ],
+  traits:['Collaborator','Courageous','Creative','Critical Thinker','Curious','Innovative','Investigator','Persistent','Pioneer','Problem Solver','Resilient'],
+  careers:{
+    'Applied Exercise and Sport Sciences':['Strength and Conditioning Coach','Sports Scientist','Rehabilitation Specialist'],
+    'Biodiversity, Ecology and Evolution':['Conservation Scientist','Ecologist','Biosecurity Analyst'],
+    'Cell and Molecular Bioscience':['Biomedical Researcher','Genetic Scientist','Biotech Product Developer'],
+    'Exercise Sciences':['Clinical Exercise Physiologist','Performance Analyst','Health Promotion Advisor'],
+    'Nutrition':['Nutritionist','Food Innovation Specialist','Public Health Advisor'],
+    'Pharmacology':['Pharmacologist','Clinical Trials Coordinator','Drug Safety Scientist'],
+    'Physiology':['Physiologist','Cardiac Technologist','Sleep Scientist'],
+    'Chemistry':['Analytical Chemist','Materials Scientist','Forensic Scientist'],
+    'Food Science':['Food Technologist','Product Development Scientist','Quality Assurance Manager'],
+    'Green Chemical Science':['Sustainable Materials Chemist','Environmental Consultant','Clean Energy Researcher'],
+    'Medicinal Chemistry':['Medicinal Chemist','Pharmaceutical Researcher','Regulatory Affairs Specialist'],
+    'Physics':['Physicist','Medical Physicist','Data Scientist'],
+    'Earth Science':['Geologist','Natural Hazards Analyst','Resource Scientist'],
+    'Environmental Science':['Environmental Scientist','Sustainability Consultant','Climate Analyst'],
+    'Geographic Information Science':['GIS Analyst','Spatial Data Scientist','Urban Planner'],
+    'Geography':['Urban Planner','Policy Analyst','Emergency Management Advisor'],
+    'Marine Science':['Marine Biologist','Oceanographer','Aquaculture Scientist'],
+    'Anthropological Science':['Anthropologist','Cultural Heritage Advisor','UX Researcher'],
+    'Psychology':['Psychologist','Organisational Consultant','Behavioural Researcher'],
+    'Information and Technology Management':['IT Manager','Digital Transformation Consultant','Product Manager'],
+    'Logic and Computation':['Software Engineer','Systems Architect','AI Researcher'],
+    'Statistics':['Statistician','Data Analyst','Actuary'],
+    'Computer Science':['Software Developer','AI Engineer','Cybersecurity Specialist'],
+    'Mathematics':['Mathematician','Quantitative Analyst','Cryptographer'],
+    'Data Science':['Data Scientist','Machine Learning Engineer','Business Intelligence Analyst']
+  },
+  traitWeight:{'Collaborator':0,'Courageous':1,'Creative':2,'Critical Thinker':0,'Curious':1,'Innovative':2,'Investigator':0,'Persistent':1,'Pioneer':2,'Problem Solver':0,'Resilient':1}
+};
+
+var state = {area:null, subject:null, traits:[]};
+
+function renderDots(step){
+  var d = document.getElementById('dots'); d.innerHTML='';
+  for (var i=0;i<6;i++){ var s=document.createElement('i'); if(i<=step) s.className='on'; d.appendChild(s); }
+}
+
+function buildOptions(container, items, single, onPick){
+  var c = document.getElementById(container); c.innerHTML='';
+  items.forEach(function(it){
+    var b = document.createElement('button'); b.className='opt';
+    var label = (typeof it==='string') ? it : it.name;
+    b.innerHTML = '<span class="radio"></span><span>'+label+(it.desc?'<small>'+it.desc+'</small>':'')+'</span>';
+    b.onclick = function(){ onPick(label, b); };
+    c.appendChild(b);
+  });
+}
+
+function go(step){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  document.getElementById('s'+step).classList.add('on');
+  renderDots(step);
+  if (step===1){
+    buildOptions('areaOpts', DATA.areas, true, function(label, el){
+      state.area = label;
+      document.querySelectorAll('#areaOpts .opt').forEach(function(o){o.classList.remove('sel')});
+      el.classList.add('sel');
+      document.getElementById('areaNext').disabled = false;
+    });
+  }
+  if (step===2){
+    var area = DATA.areas.filter(function(a){return a.name===state.area})[0];
+    document.getElementById('subjTitle').textContent = area.name;
+    document.getElementById('subjNext').disabled = true;
+    buildOptions('subjOpts', area.subjects, true, function(label, el){
+      state.subject = label;
+      document.querySelectorAll('#subjOpts .opt').forEach(function(o){o.classList.remove('sel')});
+      el.classList.add('sel');
+      document.getElementById('subjNext').disabled = false;
+    });
+  }
+  if (step===3){
+    state.traits = [];
+    document.getElementById('traitNext').disabled = true;
+    buildOptions('traitOpts', DATA.traits, false, function(label, el){
+      var idx = state.traits.indexOf(label);
+      if (idx>-1){ state.traits.splice(idx,1); el.classList.remove('sel'); }
+      else if (state.traits.length<2){ state.traits.push(label); el.classList.add('sel'); }
+      document.getElementById('traitNext').disabled = (state.traits.length!==2);
+    });
+  }
+  if (step===4){
+    setTimeout(function(){ computeCareer(); go(5); }, 2400);
+  }
+}
+
+function computeCareer(){
+  var list = DATA.careers[state.subject] || ['Scientist'];
+  var w = 0;
+  state.traits.forEach(function(t){ w += (DATA.traitWeight[t]||0); });
+  var career = list[w % list.length];
+  document.getElementById('careerOut').textContent = career;
+}
+
+function restart(){
+  state = {area:null, subject:null, traits:[]};
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  document.getElementById('s0').classList.add('on');
+  renderDots(0);
+}
+
+renderDots(0);
+</script>
+</body>
+</html>
